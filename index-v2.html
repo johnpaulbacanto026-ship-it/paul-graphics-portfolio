@@ -1,0 +1,1932 @@
+<!-- ... existing code ... -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paul Graphics / Main Alley — Editable Full Sublimation Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Teko', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            red: '#e11d48',
+                            amber: '#f59e0b',
+                            dark: '#0d0f14',
+                            card: '#151922',
+                            border: '#252c3a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0d0f14;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .edit-active [data-editable="true"] {
+            outline: 1.5px dashed rgba(245, 158, 11, 0.7);
+            outline-offset: 3px;
+            border-radius: 8px;
+            background-color: rgba(245, 158, 11, 0.06);
+            cursor: text;
+            transition: outline-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .edit-active [data-editable="true"]:hover,
+        .edit-active [data-editable="true"]:focus {
+            outline: 2px solid #f59e0b;
+            background-color: rgba(245, 158, 11, 0.12);
+        }
+
+        .hidden-modal {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.97);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .active-modal {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .drag-over-card {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-red selection:text-white">
+
+    <!-- Top Studio Control Bar -->
+    <header class="sticky top-0 z-40 bg-[#0d0f14]/95 backdrop-blur-md border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-red to-rose-700 flex items-center justify-center font-display text-2xl font-bold text-white shadow-lg shadow-brand-red/20 shrink-0">
+                    PG
+                </div>
+                <div class="min-w-0">
+                    <span id="navBrandName" data-editable="true" onblur="syncBrandFromNav(this)" class="block font-display text-xl sm:text-2xl font-bold tracking-wider text-white truncate">
+                        PAUL GRAPHICS / MAIN ALLEY
+                    </span>
+                    <span class="block text-[11px] uppercase tracking-widest text-zinc-400">
+                        Full Sublimation Design, Sizing & Complete Apparel Orders
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="toggleEditModeBtn" type="button" onclick="toggleEditMode()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition-all flex items-center gap-2 shadow-md shadow-amber-500/20">
+                    <i id="editModeIcon" class="fa-solid fa-pen-to-square"></i>
+                    <span id="editModeLabel">Edit Mode: OFF</span>
+                </button>
+
+                <button type="button" onclick="openAddDesignModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-red hover:bg-rose-500 text-white transition-all flex items-center gap-2 shadow-md shadow-brand-red/20">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Magdagdag ng Bagong Design</span>
+                </button>
+
+                <button type="button" onclick="exportStandaloneHTML()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-card hover:bg-zinc-800 text-zinc-100 border border-brand-border transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-file-code text-brand-amber"></i>
+                    <span>I-export ang HTML</span>
+                </button>
+
+                <button type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-card hover:bg-rose-950/60 text-zinc-300 hover:text-rose-200 border border-brand-border transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left text-rose-400"></i>
+                    <span>I-reset sa Default</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Persistence Status & LocalStorage Storage Notice -->
+        <div class="bg-zinc-950/90 border-t border-brand-border/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2 text-[11px] sm:text-xs text-zinc-400">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span id="storageStatusText">Naka-save awtomatiko sa browser localStorage.</span>
+                    <span id="storageQuotaBadge" class="px-2 py-0.5 rounded-md bg-zinc-900 border border-brand-border text-[10px] font-mono text-zinc-300">
+                        Storage: 0 KB
+                    </span>
+                </div>
+                <div class="text-amber-300/90 flex items-start md:items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info mt-0.5 md:mt-0 shrink-0"></i>
+                    <span>
+                        Paalala: Ang mga na-upload na larawan at edit ay nakaimbak sa browser <code class="text-amber-200">localStorage</code> (may limitadong espasyo). Gamitin ang <strong>I-export ang HTML</strong> para sa portable na kopya.
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        <!-- Hero & Editable Brand / Bio Section -->
+        <section class="relative py-10 sm:py-14">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Left Column: Editable Brand, Role, Bio, Skills, Contact -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-red/15 border border-brand-red/30 text-rose-300 text-xs font-semibold">
+                            <i class="fa-solid fa-shirt"></i>
+                            <span id="heroRole" data-editable="true" onblur="saveProfileField('role', this.innerText)">
+                                Full Sublimation Design, Sizing & Complete Apparel Orders
+                            </span>
+                        </div>
+
+                        <h1 id="heroBrandName" data-editable="true" onblur="saveProfileField('brandName', this.innerText)" class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-wide text-white leading-[0.95]">
+                            PAUL GRAPHICS / MAIN ALLEY
+                        </h1>
+
+                        <!-- Prominent Pitch Banner / Editable Bio Card -->
+                        <div class="rounded-2xl bg-gradient-to-br from-brand-card via-[#191d28] to-rose-950/25 border border-brand-amber/40 p-4 sm:p-5 shadow-xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                                    <i class="fa-solid fa-bullhorn text-brand-red"></i>
+                                    <span>Freelance Pitch & Order Info</span>
+                                </span>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" onclick="applyExactPitchText()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-semibold transition-colors flex items-center gap-1">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                        <span>Gamitin ang Bagong Pitch</span>
+                                    </button>
+                                    <button type="button" onclick="copyPitchText()" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-brand-border text-zinc-200 text-[11px] font-semibold transition-colors flex items-center gap-1">
+                                        <i class="fa-regular fa-copy text-rose-400"></i>
+                                        <span>Copy Pitch</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="heroBio" data-editable="true" spellcheck="false" onblur="saveProfileField('bio', this.innerText)" class="text-xs sm:text-sm text-zinc-100 leading-relaxed whitespace-pre-line rounded-xl bg-zinc-950/75 border border-white/10 p-3.5 focus:outline-none focus:border-brand-amber">❗️ FREELANCE GRAPHIC ARTIST HERE ❗️
+If you're looking for a graphic artist to level up your full sublimation business, my inbox is open! I do rush layouts, re-layouts, mock-ups, templates, sizing, and custom designs — simply send over your ideas and we'll turn them into reality.
+Plus, we now accept complete jersey/apparel orders — no need to worry about production because we can get it done and ready for you and your team to wear!
+Message me directly. THANK YOU!</div>
+                        </div>
+
+                        <!-- Editable Software & Fabric Skills Tags -->
+                        <div class="space-y-2.5 pt-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                                    Software, Tela & Skills
+                                </span>
+                                <div id="skillEditorControls" class="hidden items-center gap-2">
+                                    <input id="newSkillInput" type="text" placeholder="Hal. Polydex, Mockup..." class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-brand-amber">
+                                    <button type="button" onclick="addSkillTag()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition-colors">
+                                        + Tag
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="skillsContainer" class="flex flex-wrap gap-2">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Contact Details (Click-to-copy when viewing; editable in Edit Mode) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            <div onclick="handleContactClick('phone1', 'Na-copy ang Mobile 1')" class="p-3.5 rounded-2xl bg-brand-card border border-brand-border hover:border-brand-red/60 transition-all cursor-pointer flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-brand-red/15 text-rose-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <span class="block text-[10px] uppercase tracking-wider text-zinc-400">Mobile 1</span>
+                                    <span id="contactPhone1" data-editable="true" onclick="stopPropIfEditing(event)" onblur="saveContactField('phone1', this.innerText)" class="block text-sm font-semibold text-white truncate">
+                                        09916559524
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div onclick="handleContactClick('phone2', 'Na-copy ang Mobile 2')" class="p-3.5 rounded-2xl bg-brand-card border border-brand-border hover:border-brand-red/60 transition-all cursor-pointer flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-brand-red/15 text-rose-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-mobile-screen"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <span class="block text-[10px] uppercase tracking-wider text-zinc-400">Mobile 2</span>
+                                    <span id="contactPhone2" data-editable="true" onclick="stopPropIfEditing(event)" onblur="saveContactField('phone2', this.innerText)" class="block text-sm font-semibold text-white truncate">
+                                        09306714360
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div onclick="handleContactClick('email', 'Na-copy ang Email')" class="p-3.5 rounded-2xl bg-brand-card border border-brand-border hover:border-brand-red/60 transition-all cursor-pointer flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-brand-red/15 text-rose-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <span class="block text-[10px] uppercase tracking-wider text-zinc-400">Email</span>
+                                    <span id="contactEmail" data-editable="true" onclick="stopPropIfEditing(event)" onblur="saveContactField('email', this.innerText)" class="block text-sm font-semibold text-white truncate">
+                                        paulgraphics2024@gmail.com
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div onclick="handleContactClick('locationOrFb', 'Na-copy ang Location / FB')" class="p-3.5 rounded-2xl bg-brand-card border border-brand-border hover:border-brand-red/60 transition-all cursor-pointer flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-brand-amber/15 text-amber-300 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <span class="block text-[10px] uppercase tracking-wider text-zinc-400">Facebook / Lokasyon</span>
+                                    <span id="contactLocationOrFb" data-editable="true" onclick="stopPropIfEditing(event)" onblur="saveContactField('locationOrFb', this.innerText)" class="block text-sm font-semibold text-white truncate">
+                                        FB: Paul Graphics / Metro Manila
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Editable Banner / Hero Visual Slot -->
+                    <div class="lg:col-span-5">
+                        <div class="rounded-3xl bg-brand-card border border-brand-border overflow-hidden shadow-2xl">
+                            <div id="heroBannerPreview" class="relative aspect-[16/10] bg-zinc-950 flex items-center justify-center p-3 overflow-hidden">
+                                <!-- Rendered dynamically -->
+                            </div>
+                            <div class="p-4 sm:p-5 bg-[#12161f] border-t border-brand-border flex flex-wrap items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p id="bannerCaption" data-editable="true" onblur="saveProfileField('bannerCaption', this.innerText)" class="text-xs sm:text-sm font-semibold text-white truncate">
+                                        Custom Jersey Sets, Mockups & Sizing Layouts
+                                    </p>
+                                    <p class="text-[11px] text-zinc-400">
+                                        Puwedeng lagyan ng sariling banner image
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white border border-zinc-700 transition-colors flex items-center gap-1.5">
+                                        <i class="fa-solid fa-image text-brand-amber"></i>
+                                        <span>Palitan Banner</span>
+                                        <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleBannerUpload(event)">
+                                    </label>
+                                    <button id="clearBannerBtn" type="button" onclick="clearBannerImage()" class="hidden px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-rose-950 text-xs font-semibold text-rose-300 border border-brand-border transition-colors" title="Alisin ang banner image">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filterable & Editable Sublimation Gallery -->
+        <section id="gallery" class="py-8 sm:py-14 border-t border-brand-border/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase text-white tracking-wide">
+                            MGA SUBLIMATION DESIGNS <span id="visibleCount" class="text-brand-red">(10)</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+                            I-click ang larawan para sa lightbox preview, i-drag/upload ang sariling mockup, o i-edit ang pangalan at detalye.
+                        </p>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div id="filterContainer" class="flex flex-wrap gap-2">
+                        <button type="button" data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-red text-white shadow-md shadow-brand-red/20">
+                            Lahat
+                        </button>
+                        <button type="button" data-filter="full-set" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-card text-zinc-300 hover:bg-zinc-800 border border-brand-border">
+                            Full Sets
+                        </button>
+                        <button type="button" data-filter="single-jersey" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-card text-zinc-300 hover:bg-zinc-800 border border-brand-border">
+                            Single Jerseys
+                        </button>
+                        <button type="button" data-filter="streetwear-thematic" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-card text-zinc-300 hover:bg-zinc-800 border border-brand-border">
+                            Streetwear & Thematic
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Project Cards Grid -->
+                <div id="portfolioGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-brand-border bg-[#0a0c10] text-center text-xs text-zinc-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span id="footerBrandText">PAUL GRAPHICS / MAIN ALLEY — Full Sublimation Portfolio</span>
+            <div class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                        Software, Tela & Skills
+                    </span>
+                    <div id="skillEditorControls" class="hidden items-center gap-2">
+                        <input id="newSkillInput" type="text" placeholder="Hal. Polydex, Drop Mesh..." class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-brand-amber">
+                        <button type="button" onclick="addSkillTag()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition-colors">
+                            + Tag
+                        </button>
+                    </div>
+                </div>
+                <div id="skillsContainer" class="flex flex-wrap gap-2">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <div class="md:col-span-5 p-5 sm:p-7 flex flex-col justify-between space-y-5">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center gap-2 pr-8">
+                        <span id="modalCategory" class="px-2.5 py-1 rounded-lg bg-brand-red/20 text-rose-300 text-[11px] font-bold uppercase tracking-wider">
+                            Category
+                        </span>
+                        <span id="modalNumber" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200 text-xs font-bold">
+                            #23
+                        </span>
+                    </div>
+
+                    <h3 id="modalTitle" class="font-display text-3xl sm:text-4xl font-bold text-white leading-none">
+                        Design Title
+                    </h3>
+
+                    <p id="modalDescription" class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                        Description
+                    </p>
+
+                    <div class="pt-2">
+                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">
+                            Design Specs & Highlights
+                        </h4>
+                        <ul id="modalSpecs" class="space-y-1.5 text-xs text-zinc-300">
+                            <!-- Rendered dynamically -->
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-brand-border space-y-2.5">
+                    <label class="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold text-xs transition-all flex items-center justify-center gap-2 border border-zinc-700">
+                        <i class="fa-solid fa-image text-brand-amber"></i>
+                        <span>Palitan ang Larawan ng Disenyong Ito</span>
+                        <input id="modalUploadInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden">
+                    </label>
+
+                    <button type="button" onclick="copyDesignReference()" class="w-full py-3 px-5 rounded-xl bg-brand-red hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-red/20">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copy Design Reference & Inquire</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Design Modal -->
+    <div id="addDesignModal" onclick="closeAddDesignBackdrop(event)" class="hidden-modal fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="relative w-full max-w-xl rounded-3xl bg-brand-card border border-brand-border shadow-2xl p-6 sm:p-7 space-y-5 my-auto">
+            <div class="flex items-center justify-between gap-3 border-b border-brand-border pb-4">
+                <div>
+                    <h3 class="font-display text-3xl font-bold uppercase text-white">Magdagdag ng Bagong Design</h3>
+                    <p class="text-xs text-zinc-400">Mag-upload ng mockup/design image at ilagay ang pangalan at detalye.</p>
+                </div>
+                <button type="button" onclick="closeAddDesignModal()" class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 text-zinc-300 flex items-center justify-center border border-brand-border">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="addDesignForm" onsubmit="submitNewDesign(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Pangalan ng Design / Team *</label>
+                    <input id="newDesignTitle" type="text" required placeholder="Hal. Barangay All-Stars — Sublimation Set" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-brand-border text-sm text-white focus:outline-none focus:border-brand-amber">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Uri / Filter Category</label>
+                        <select id="newDesignFilter" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-brand-border text-sm text-white focus:outline-none focus:border-brand-amber">
+                            <option value="full-set">Full Sets</option>
+                            <option value="single-jersey">Single Jerseys</option>
+                            <option value="streetwear-thematic">Streetwear & Thematic</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Jersey Number / Tag</label>
+                        <input id="newDesignNumber" type="text" placeholder="Hal. #23 o #08" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-brand-border text-sm text-white focus:outline-none focus:border-brand-amber">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Category Label</label>
+                    <input id="newDesignCategoryLabel" type="text" placeholder="Hal. Full Set • Polydex / Drop Mesh" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-brand-border text-sm text-white focus:outline-none focus:border-brand-amber">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Paglalarawan / Concept</label>
+                    <textarea id="newDesignSummary" rows="2" placeholder="Maikling deskripsyon ng kulay, pattern, o layout..." class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-brand-border text-sm text-white focus:outline-none focus:border-brand-amber"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Design Specs / Highlights (bawat linya = 1 highlight)</label>
+                    <textarea id="newDesignSpecs" rows="3" placeholder="Full sublimation jersey & shorts&#10;Custom roster numbering&#10;Print-ready layout" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-brand-border text-sm text-white focus:outline-none focus:border-brand-amber"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">I-attach ang Larawan (PNG / JPG / WEBP)</label>
+                    <input id="newDesignImageFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewNewDesignFile(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-white hover:file:bg-zinc-700">
+                    <div id="newDesignPreviewBox" class="mt-3 hidden rounded-2xl bg-zinc-950 border border-brand-border p-3 flex items-center justify-center max-h-48 overflow-hidden">
+                        <img id="newDesignPreviewImg" src="" alt="Preview" class="max-h-40 object-contain rounded-xl">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeAddDesignModal()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs sm:text-sm font-semibold text-zinc-200 transition-colors">
+                        Kanselahin
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-red hover:bg-rose-500 text-xs sm:text-sm font-semibold text-white transition-colors shadow-lg shadow-brand-red/20">
+                        I-save sa Portfolio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal (No browser confirm()) -->
+    <div id="resetConfirmModal" onclick="closeResetBackdrop(event)" class="hidden-modal fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-brand-card border border-brand-border shadow-2xl p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-950 text-rose-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 class="font-display text-2xl font-bold uppercase text-white">I-reset sa Default?</h3>
+                    <p class="text-xs text-zinc-400">Ibabalik nito ang 10 default designs at profile details.</p>
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                Ang mga bagong idinagdag na design, na-upload na larawan, at na-edit na text sa <code class="text-amber-300">localStorage</code> ay mapapalitan ng default sample data.
+            </p>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition-colors">
+                    Kanselahin
+                </button>
+                <button type="button" onclick="confirmResetToDefault()" class="px-4 py-2 rounded-xl bg-brand-red hover:bg-rose-500 text-xs font-semibold text-white transition-colors">
+                    Oo, I-reset Ngayon
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 translate-y-24 opacity-0 transition-all duration-300 rounded-2xl bg-zinc-900 border border-brand-border shadow-2xl px-4 py-3 flex items-center gap-3 max-w-sm pointer-events-none">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div class="min-w-0">
+            <p id="toastTitle" class="text-xs font-bold text-white truncate">Na-save</p>
+            <p id="toastSubtitle" class="text-[11px] text-zinc-400 truncate">Naka-update ang portfolio</p>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'paulGraphicsFullSublimationPortfolio_v2';
+        const EXACT_PITCH_TEXT = `❗️ FREELANCE GRAPHIC ARTIST HERE ❗️
+If you're looking for a graphic artist to level up your full sublimation business, my inbox is open! I do rush layouts, re-layouts, mock-ups, templates, sizing, and custom designs — simply send over your ideas and we'll turn them into reality.
+Plus, we now accept complete jersey/apparel orders — no need to worry about production because we can get it done and ready for you and your team to wear!
+Message me directly. THANK YOU!`;
+
+        const PATTERN_STYLES = [
+            { value: 'streetwear', label: 'Graffiti / Streetwear' },
+            { value: 'gold-geo', label: 'Gold Geometric' },
+            { value: 'tribal-wave', label: 'Tribal / Wave' },
+            { value: 'hex-wave', label: 'Hex Wave' },
+            { value: 'court-splash', label: 'Court Splash' },
+            { value: 'honeycomb', label: 'Honeycomb' },
+            { value: 'stars-tiger', label: 'Stars & Tiger' },
+            { value: 'pirate-map', label: 'Pirate Map' },
+            { value: 'greek-poly', label: 'Greek / Polynesian' },
+            { value: 'flame-lines', label: 'Flame / Lines' }
+        ];
+
+        const COLOR_SWATCHES = [
+            '#111114', '#e11d48', '#f59e0b', '#eab308',
+            '#06b6d4', '#14b8a6', '#2563eb', '#7c3aed',
+            '#ffffff', '#d6c7a8', '#ea580c', '#dc2626'
+        ];
+
+        const DEFAULT_PORTFOLIO_STATE = {
+            profile: {
+                brandName: 'PAUL GRAPHICS / MAIN ALLEY',
+                role: 'Full Sublimation Design, Sizing & Complete Apparel Orders',
+                bio: EXACT_PITCH_TEXT,
+                bannerCaption: 'Custom Jersey Sets, Mockups & Sizing Layouts',
+                bannerImage: '',
+                skills: [
+                    'Photoshop',
+                    'CorelDRAW',
+                    'Illustrator',
+                    'Polydex & Drop Mesh',
+                    'Jersey & Shorts Sets',
+                    'Team Numbering & Sizing'
+                ],
+                contact: {
+                    phone1: '09916559524',
+                    phone2: '09306714360',
+                    email: 'paulgraphics2024@gmail.com',
+                    locationOrFb: 'FB: Paul Graphics / Metro Manila'
+                }
+            },
+            designs: [
+                {
+                    id: 'design-1',
+                    title: '대형 슈퍼마켓 3 (#18)',
+                    clientName: '대형 슈퍼마켓',
+                    badgeText: '대형 슈퍼마켓 3',
+                    surname: 'SURNAME',
+                    number: '#18',
+                    fabricSpec: 'Polydex / Drop Mesh',
+                    layoutMode: 'front-back',
+                    patternStyle: 'streetwear',
+                    baseColor: '#141418',
+                    accentColor: '#22d3ee',
+                    patternColor: '#a855f7',
+                    filterTags: ['single-jersey', 'streetwear-thematic'],
+                    categoryLabel: 'Single Jersey • Streetwear & Graffiti',
+                    summary: 'Itim na jersey na may neon violet at cyan graffiti graphics, comic callouts (WOW!, BOOM!, BANG!), at malinaw na white-outlined #18 sa likod.',
+                    specs: [
+                        'Harap at likod na basketball jersey mockup',
+                        'White outline sa #18 at SURNAME para malinaw basahin',
+                        'Streetball all-over graphic concept'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-2',
+                    title: '대형 슈퍼마켓 (#23) — Gold Geometric',
+                    clientName: '대형 슈퍼마켓',
+                    badgeText: '대형 슈퍼마켓',
+                    surname: 'SURNAME',
+                    number: '#23',
+                    fabricSpec: 'Drop Mesh 160gsm',
+                    layoutMode: 'front-back',
+                    patternStyle: 'gold-geo',
+                    baseColor: '#111114',
+                    accentColor: '#eab308',
+                    patternColor: '#ca8a04',
+                    filterTags: ['single-jersey'],
+                    categoryLabel: 'Single Jersey • Gold Geometric',
+                    summary: 'All-black jersey na may metallic gold geometric lattice pattern sa gilid at balikat, at gold-outlined #23 sa harap at likod.',
+                    specs: [
+                        'Gold geometric side at shoulder pattern',
+                        'Malinis na gitnang bahagi para sa team name at numero',
+                        'Harap at likod na jersey mockup'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-3',
+                    title: '대형 슈퍼마켓 4 (#07) — Tribal Violet',
+                    clientName: '대형 슈퍼마켓',
+                    badgeText: '대형 슈퍼마켓 4',
+                    surname: 'SURNAME',
+                    number: '#07',
+                    fabricSpec: 'Polydex Sublimation',
+                    layoutMode: 'front-back',
+                    patternStyle: 'tribal-wave',
+                    baseColor: '#3b0764',
+                    accentColor: '#ffffff',
+                    patternColor: '#a855f7',
+                    filterTags: ['single-jersey'],
+                    categoryLabel: 'Single Jersey • Tribal & Violet Gradient',
+                    summary: 'Violet-to-black gradient jersey na may white tribal side panels at malinaw na #07 placement sa harap at likod.',
+                    specs: [
+                        'White tribal side panels sa magkabilang gilid',
+                        'Violet at black gradient color blending',
+                        'Malinaw na #07 jersey numbering'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-4',
+                    title: '대형 슈퍼마켓 5 (#23) — Teal Hex-Wave',
+                    clientName: '대형 슈퍼마켓',
+                    badgeText: '대형 슈퍼마켓 5',
+                    surname: 'SURNAME',
+                    number: '#23',
+                    fabricSpec: 'Polydex / Coolmax',
+                    layoutMode: 'front-back',
+                    patternStyle: 'hex-wave',
+                    baseColor: '#18181b',
+                    accentColor: '#14b8a6',
+                    patternColor: '#2dd4bf',
+                    filterTags: ['single-jersey'],
+                    categoryLabel: 'Single Jersey • Teal Hex-Wave',
+                    summary: 'Charcoal-black upper na may teal geometric wave pattern sa ibaba at vertical spine stripe para sa SURNAME at badge #23.',
+                    specs: [
+                        'Vertical spine layout sa likod ng jersey',
+                        'Teal geometric line pattern sa ibaba',
+                        'Badge-style #23 sa likod'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-5',
+                    title: "Zone 1 D'Ababekim (#23)",
+                    clientName: "Zone 1 D'Ababekim",
+                    badgeText: "D' ABABEKIM",
+                    surname: 'SURNAME',
+                    number: '#23',
+                    fabricSpec: 'Drop Mesh / Polydex',
+                    layoutMode: 'full-set',
+                    patternStyle: 'court-splash',
+                    baseColor: '#facc15',
+                    accentColor: '#dc2626',
+                    patternColor: '#18181b',
+                    filterTags: ['full-set'],
+                    categoryLabel: 'Full Set • Jersey + Shorts',
+                    summary: 'Bright yellow jersey at shorts set na may red player silhouette, splatter accents, at hand-drawn basketball hoop line art.',
+                    specs: [
+                        'Kumpletong Jersey + Shorts set',
+                        'Tuloy-tuloy na hoop at net illustration flow',
+                        'Custom angled #23 lettering'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-6',
+                    title: "D'Peace Keeper (#23)",
+                    clientName: "D'Peace Keeper",
+                    badgeText: 'DPEACE KEEPER',
+                    surname: 'SURNAME',
+                    number: '#23',
+                    fabricSpec: 'Polydex Mesh',
+                    layoutMode: 'full-set',
+                    patternStyle: 'honeycomb',
+                    baseColor: '#06b6d4',
+                    accentColor: '#1e1b4b',
+                    patternColor: '#fde047',
+                    filterTags: ['full-set'],
+                    categoryLabel: 'Full Set • Cyan Honeycomb Set',
+                    summary: 'Cyan honeycomb jersey at shorts set na may navy at gold tribal/geometric side trims at malinaw na #23 numbering.',
+                    specs: [
+                        'Kumpletong Jersey + Shorts set',
+                        'Cyan honeycomb texture na may navy at gold trims',
+                        'Balansadong team branding sa harap, likod, at shorts'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-7',
+                    title: 'Sector 3 Ballers (#23)',
+                    clientName: 'Sector 3 Ballers',
+                    badgeText: 'Sector 3 Ballers',
+                    surname: 'SURNAME',
+                    number: '#23',
+                    fabricSpec: 'Drop Mesh / Polydex',
+                    layoutMode: 'full-set',
+                    patternStyle: 'stars-tiger',
+                    baseColor: '#1d4ed8',
+                    accentColor: '#eab308',
+                    patternColor: '#ffffff',
+                    filterTags: ['full-set'],
+                    categoryLabel: 'Full Set • Stars & Tiger Back',
+                    summary: 'White-to-royal-blue star gradient set na may gold accents, Sector 3 Ballers title, at tiger graphic sa likod kasama ang #23.',
+                    specs: [
+                        'Kumpletong Jersey + Shorts set',
+                        'Star gradient na may gold collar at side trims',
+                        'Tiger back graphic na malinaw pa rin ang #23'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-8',
+                    title: 'Hyper-Market (#24)',
+                    clientName: 'Hyper-Market',
+                    badgeText: 'HYPER-MARKET',
+                    surname: 'SURNAME',
+                    number: '#24',
+                    fabricSpec: 'Polydex Sublimation',
+                    layoutMode: 'all-over',
+                    patternStyle: 'pirate-map',
+                    baseColor: '#d6c7a8',
+                    accentColor: '#991b1b',
+                    patternColor: '#451a03',
+                    filterTags: ['single-jersey', 'streetwear-thematic'],
+                    categoryLabel: 'Single Jersey • Vintage Pirate Map',
+                    summary: 'Map-inspired all-over print na may pirate skull crest, compass, barko, at parchment scroll surname banner sa likod.',
+                    specs: [
+                        'Vintage map at nautical all-over design',
+                        'Scroll banner style para sa SURNAME',
+                        'Gold #24 numbering sa likod'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-9',
+                    title: 'ChloLiah Angels (#24)',
+                    clientName: 'ChloLiah Angels',
+                    badgeText: 'ChloLiah Angels',
+                    surname: 'SURNAME',
+                    number: '#24',
+                    fabricSpec: 'Drop Mesh / Coolmax',
+                    layoutMode: 'front-back',
+                    patternStyle: 'greek-poly',
+                    baseColor: '#e5e7eb',
+                    accentColor: '#dc2626',
+                    patternColor: '#6b7280',
+                    filterTags: ['single-jersey'],
+                    categoryLabel: 'Single Jersey • Crimson & Grey',
+                    summary: 'Grey patterned base na may crimson red trims, script ChloLiah Angels mark, at vertical center spine + circular #24 badge.',
+                    specs: [
+                        'Grey patterned base na may crimson red accents',
+                        'Vertical center panel sa likod',
+                        'Circular #24 badge sa likod'
+                    ],
+                    image: ''
+                },
+                {
+                    id: 'design-10',
+                    title: 'Converting Generals (#24)',
+                    clientName: 'Converting Generals',
+                    badgeText: 'CONVERTING GENERALS',
+                    surname: 'SURNAME',
+                    number: '#24',
+                    fabricSpec: 'Polydex / Drop Mesh',
+                    layoutMode: 'full-set',
+                    patternStyle: 'flame-lines',
+                    baseColor: '#111114',
+                    accentColor: '#ea580c',
+                    patternColor: '#eab308',
+                    filterTags: ['full-set'],
+                    categoryLabel: 'Full Set • Black & Gold',
+                    summary: 'Matte black jersey at shorts set na may flowing burnt-orange at gold curved lines, mascot emblem, at #24 lettering.',
+                    specs: [
+                        'Kumpletong Jersey + Shorts set',
+                        'Curved orange at gold line accents',
+                        'Converting Generals emblem at #24 lettering'
+                    ],
+                    image: ''
+                }
+            ]
+        };
+
+        let portfolioState = loadPortfolioState();
+        let isEditMode = false;
+        let activeFilter = 'all';
+        let currentLightboxId = null;
+        let pendingNewDesignImageData = '';
+        const openInlineCustomizers = new Set();
+
+        function cloneDefaultState() {
+            return JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO_STATE));
+        }
+
+        function updateStorageQuotaBadge(rawString = '') {
+            const badge = document.getElementById('storageQuotaBadge');
+            if (!badge) return;
+            const bytes = new Blob([rawString]).size;
+            const kb = (bytes / 1024).toFixed(1);
+            const maxRecommendedBytes = 4.5 * 1024 * 1024;
+            const pct = Math.min(100, Math.round((bytes / maxRecommendedBytes) * 100));
+            badge.textContent = `Storage: ${kb} KB (~${pct}%)`;
+            if (pct >= 80) {
+                badge.className = 'px-2 py-0.5 rounded-md bg-rose-950 border border-rose-500/60 text-[10px] font-mono text-rose-200';
+            } else if (pct >= 50) {
+                badge.className = 'px-2 py-0.5 rounded-md bg-amber-950/70 border border-amber-500/50 text-[10px] font-mono text-amber-200';
+            } else {
+                badge.className = 'px-2 py-0.5 rounded-md bg-zinc-900 border border-brand-border text-[10px] font-mono text-zinc-300';
+            }
+        }
+
+        function loadPortfolioState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    updateStorageQuotaBadge('');
+                    return cloneDefaultState();
+                }
+                updateStorageQuotaBadge(raw);
+                const parsed = JSON.parse(raw);
+                const defaults = cloneDefaultState();
+                const mergedDesigns = Array.isArray(parsed.designs) && parsed.designs.length
+                    ? parsed.designs.map((d, index) => {
+                        const fallback = defaults.designs[index % defaults.designs.length];
+                        return {
+                            ...fallback,
+                            ...d,
+                            clientName: d.clientName || d.badgeText || d.title || fallback.clientName,
+                            surname: d.surname || fallback.surname,
+                            fabricSpec: d.fabricSpec || fallback.fabricSpec,
+                            layoutMode: d.layoutMode || (Array.isArray(d.filterTags) && d.filterTags.includes('full-set') ? 'full-set' : 'front-back'),
+                            patternStyle: d.patternStyle || fallback.patternStyle,
+                            baseColor: d.baseColor || fallback.baseColor,
+                            accentColor: d.accentColor || fallback.accentColor,
+                            patternColor: d.patternColor || fallback.patternColor
+                        };
+                    })
+                    : defaults.designs;
+
+                return {
+                    profile: {
+                        ...defaults.profile,
+                        ...(parsed.profile || {}),
+                        contact: {
+                            ...defaults.profile.contact,
+                            ...((parsed.profile && parsed.profile.contact) || {})
+                        },
+                        skills: Array.isArray(parsed.profile && parsed.profile.skills)
+                            ? parsed.profile.skills
+                            : defaults.profile.skills
+                    },
+                    designs: mergedDesigns
+                };
+            } catch (err) {
+                updateStorageQuotaBadge('');
+                return cloneDefaultState();
+            }
+        }
+
+        function persistPortfolioState(toastMsg = null) {
+            try {
+                const serialized = JSON.stringify(portfolioState);
+                localStorage.setItem(STORAGE_KEY, serialized);
+                updateStorageQuotaBadge(serialized);
+                const now = new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('storageStatusText').textContent = `Na-save awtomatiko sa browser localStorage (${now}).`;
+                if (toastMsg) {
+                    showToast(toastMsg.title, toastMsg.subtitle);
+                }
+            } catch (err) {
+                document.getElementById('storageStatusText').textContent = 'Babala: Sobrang laki ng data/larawan para sa localStorage.';
+                showToast('Hindi na-save sa localStorage', 'Masyadong malaki ang larawan. Mag-attach ng mas magaan na image o i-export ang HTML.');
+            }
+        }
+
+        function persistPortfolioState(toastMsg = null) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolioState));
+                const now = new Date().toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('storageStatusText').textContent = `Na-save sa localStorage (${now}).`;
+                if (toastMsg) {
+                    showToast(toastMsg.title, toastMsg.subtitle);
+                }
+            } catch (err) {
+                document.getElementById('storageStatusText').textContent = 'Babala: Puno na ang localStorage (maaaring malaki ang na-upload na larawan).';
+                showToast('Hindi na-save sa localStorage', 'Subukang gumamit ng mas maliit na larawan o i-export ang HTML.');
+            }
+        }
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            document.body.classList.toggle('edit-active', isEditMode);
+
+            const label = document.getElementById('editModeLabel');
+            const icon = document.getElementById('editModeIcon');
+            const btn = document.getElementById('toggleEditModeBtn');
+            const skillControls = document.getElementById('skillEditorControls');
+
+            if (isEditMode) {
+                label.textContent = 'Edit Mode: ON';
+                icon.className = 'fa-solid fa-check';
+                btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-400 hover:bg-emerald-300 text-zinc-950 transition-all flex items-center gap-2 shadow-md shadow-emerald-500/20';
+                skillControls.classList.remove('hidden');
+                skillControls.classList.add('flex');
+                portfolioState.designs.forEach(d => openInlineCustomizers.add(d.id));
+                showToast('Edit Mode: ON', 'Bukas na ang inline editor sa bawat card at puwedeng i-edit ang text at disenyo.');
+            } else {
+                label.textContent = 'Edit Mode: OFF';
+                icon.className = 'fa-solid fa-pen-to-square';
+                btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-zinc-950 transition-all flex items-center gap-2 shadow-md shadow-amber-500/20';
+                skillControls.classList.add('hidden');
+                skillControls.classList.remove('flex');
+                persistPortfolioState({ title: 'Na-save ang mga pagbabago', subtitle: 'Naka-update na ang portfolio.' });
+            }
+
+            renderSkills();
+            renderBanner();
+            renderGallery();
+        }
+
+        function saveProfileField(field, value) {
+            const clean = value.trim();
+            if (!clean) {
+                renderProfile();
+                return;
+            }
+            portfolioState.profile[field] = clean;
+            if (field === 'brandName') {
+                document.getElementById('navBrandName').textContent = clean;
+                document.getElementById('heroBrandName').textContent = clean;
+                document.getElementById('footerBrandText').textContent = `${clean} — Full Sublimation Portfolio`;
+            }
+            persistPortfolioState();
+        }
+
+        function applyExactPitchText() {
+            portfolioState.profile.bio = EXACT_PITCH_TEXT;
+            document.getElementById('heroBio').textContent = EXACT_PITCH_TEXT;
+            persistPortfolioState({
+                title: 'Na-apply ang Bagong Pitch',
+                subtitle: 'Naka-save na sa localStorage at nakikita na sa hero card.'
+            });
+        }
+
+        function copyPitchText() {
+            const currentBio = document.getElementById('heroBio')?.innerText || portfolioState.profile.bio || EXACT_PITCH_TEXT;
+            copyToClipboard(currentBio, 'Na-copy ang Pitch Text');
+        }
+
+        function syncBrandFromNav(el) {
+            saveProfileField('brandName', el.innerText);
+        }
+
+        function saveContactField(key, value) {
+            const clean = value.trim();
+            if (!clean) {
+                renderProfile();
+                return;
+            }
+            portfolioState.profile.contact[key] = clean;
+            persistPortfolioState();
+        }
+
+        function stopPropIfEditing(event) {
+            if (isEditMode) {
+                event.stopPropagation();
+            }
+        }
+
+        function handleContactClick(key, toastTitle) {
+            if (isEditMode) return;
+            const val = portfolioState.profile.contact[key] || '';
+            copyToClipboard(val, toastTitle);
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = '';
+            portfolioState.profile.skills.forEach((skill, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand-card border border-brand-border text-xs font-medium text-zinc-200';
+                if (isEditMode) {
+                    chip.innerHTML = `
+                        <span contenteditable="true" onblur="updateSkillTag(${idx}, this.innerText)" class="outline-none focus:text-amber-300">${escapeHtml(skill)}</span>
+                        <button type="button" onclick="removeSkillTag(${idx})" class="text-rose-400 hover:text-rose-300 ml-0.5" title="Alisin ang tag">
+                            <i class="fa-solid fa-xmark text-[11px]"></i>
+                        </button>
+                    `;
+                } else {
+                    chip.textContent = skill;
+                }
+                container.appendChild(chip);
+            });
+        }
+
+        function addSkillTag() {
+            const input = document.getElementById('newSkillInput');
+            const val = input.value.trim();
+            if (!val) return;
+            portfolioState.profile.skills.push(val);
+            input.value = '';
+            renderSkills();
+            persistPortfolioState({ title: 'Naidagdag ang skill tag', subtitle: val });
+        }
+
+        function updateSkillTag(idx, newVal) {
+            const clean = newVal.trim();
+            if (!clean) {
+                removeSkillTag(idx);
+                return;
+            }
+            portfolioState.profile.skills[idx] = clean;
+            persistPortfolioState();
+        }
+
+        function removeSkillTag(idx) {
+            portfolioState.profile.skills.splice(idx, 1);
+            renderSkills();
+            persistPortfolioState();
+        }
+
+        function renderBanner() {
+            const box = document.getElementById('heroBannerPreview');
+            const clearBtn = document.getElementById('clearBannerBtn');
+
+            if (portfolioState.profile.bannerImage) {
+                clearBtn.classList.remove('hidden');
+                box.innerHTML = `<img src="${portfolioState.profile.bannerImage}" alt="${escapeHtml(portfolioState.profile.bannerCaption)}" class="w-full h-full object-contain rounded-xl" onerror="this.style.display='none'">`;
+            } else {
+                clearBtn.classList.add('hidden');
+                box.innerHTML = `
+                    <svg viewBox="0 0 480 280" class="w-full h-full select-none rounded-xl" role="img" aria-label="Full Sublimation Studio Banner">
+                        <rect width="480" height="280" fill="#181216" />
+                        <polygon points="0,0 190,0 110,280 0,280" fill="#9f1239" opacity="0.55" />
+                        <polygon points="480,0 290,0 370,280 480,280" fill="#d97706" opacity="0.22" />
+                        <text x="240" y="102" text-anchor="middle" fill="#ffffff" font-family="Teko, sans-serif" font-size="38" font-weight="700" letter-spacing="2">FULL SUBLIMATION STUDIO</text>
+                        <text x="240" y="134" text-anchor="middle" fill="#fda4af" font-family="Inter, sans-serif" font-size="13" font-weight="600">JERSEY SETS • MOCKUPS • SIZING & LAYOUTS</text>
+                        <g transform="translate(86, 156)">
+                            <rect width="92" height="34" rx="8" fill="#1d4ed8" />
+                            <text x="46" y="22" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="13" font-weight="800">Ps</text>
+                        </g>
+                        <g transform="translate(194, 156)">
+                            <rect width="92" height="34" rx="8" fill="#15803d" />
+                            <text x="46" y="22" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="12" font-weight="800">CorelDRAW</text>
+                        </g>
+                        <g transform="translate(302, 156)">
+                            <rect width="92" height="34" rx="8" fill="#c2410c" />
+                            <text x="46" y="22" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="13" font-weight="800">Ai</text>
+                        </g>
+                        <text x="240" y="232" text-anchor="middle" fill="#d4d4d8" font-family="Inter, sans-serif" font-size="11">I-click ang "Palitan Banner" upang mag-upload ng sariling larawan</text>
+                    </svg>
+                `;
+            }
+        }
+
+        function handleBannerUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                portfolioState.profile.bannerImage = e.target.result;
+                renderBanner();
+                persistPortfolioState({ title: 'Na-update ang Banner Image', subtitle: file.name });
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function clearBannerImage() {
+            portfolioState.profile.bannerImage = '';
+            renderBanner();
+            persistPortfolioState({ title: 'Naalis ang Banner Image', subtitle: 'Ibinalik sa default studio visual' });
+        }
+
+        function renderProfile() {
+            const p = portfolioState.profile;
+            document.getElementById('navBrandName').textContent = p.brandName;
+            document.getElementById('heroBrandName').textContent = p.brandName;
+            document.getElementById('heroRole').textContent = p.role;
+            document.getElementById('heroBio').textContent = p.bio;
+            document.getElementById('bannerCaption').textContent = p.bannerCaption;
+            document.getElementById('footerBrandText').textContent = `${p.brandName} — Full Sublimation Portfolio`;
+            document.getElementById('contactPhone1').textContent = p.contact.phone1;
+            document.getElementById('contactPhone2').textContent = p.contact.phone2;
+            document.getElementById('contactEmail').textContent = p.contact.email;
+            document.getElementById('contactLocationOrFb').textContent = p.contact.locationOrFb;
+            renderSkills();
+            renderBanner();
+        }
+
+        /**
+         * Renders either the user's attached image or a clean illustrated SVG jersey mockup
+         * with zero broken <img> tags.
+         */
+        function renderDesignVisual(design, classes = 'w-full h-full') {
+            if (design.image) {
+                return `<img src="${design.image}" alt="${escapeHtml(design.title)}" class="${classes} object-contain rounded-xl bg-zinc-950" onerror="this.style.display='none'">`;
+            }
+
+            const uid = `${design.id}-${design.layoutMode || 'front-back'}-${design.patternStyle || 'streetwear'}`.replace(/[^a-zA-Z0-9_-]/g, '');
+            const baseColor = design.baseColor || '#141418';
+            const accentColor = design.accentColor || '#e11d48';
+            const patternColor = design.patternColor || '#f59e0b';
+            const layoutMode = design.layoutMode || 'front-back';
+            const patternStyle = design.patternStyle || 'streetwear';
+            const teamLabel = design.badgeText || design.clientName || design.title || 'TEAM';
+            const surnameLabel = design.surname || 'SURNAME';
+            const numDigits = escapeHtml((design.number || '#').replace('#', ''));
+            const isDarkGrid = patternStyle === 'pirate-map' || patternStyle === 'flame-lines';
+
+            let patternSvg = '';
+            switch (patternStyle) {
+                case 'streetwear':
+                    patternSvg = `
+                        <circle cx="52" cy="70" r="14" fill="${patternColor}" opacity="0.35" />
+                        <circle cx="385" cy="82" r="18" fill="${accentColor}" opacity="0.3" />
+                        <path d="M 30 220 L 75 190 L 65 245 Z" fill="${accentColor}" opacity="0.28" />
+                        <path d="M 350 215 L 405 185 L 395 242 Z" fill="${patternColor}" opacity="0.32" />
+                    `;
+                    break;
+                case 'gold-geo':
+                    patternSvg = `
+                        <g stroke="${patternColor}" stroke-width="1.3" fill="none" opacity="0.6">
+                            <rect x="28" y="64" width="26" height="26" />
+                            <rect x="34" y="70" width="14" height="14" />
+                            <rect x="386" y="74" width="26" height="26" />
+                            <rect x="392" y="80" width="14" height="14" />
+                            <line x1="22" y1="110" x2="62" y2="110" />
+                            <line x1="378" y1="120" x2="418" y2="120" />
+                        </g>
+                    `;
+                    break;
+                case 'tribal-wave':
+                    patternSvg = `
+                        <path d="M 18 75 Q 52 55 34 115 Q 64 145 28 195" fill="none" stroke="${patternColor}" stroke-width="3" opacity="0.55" />
+                        <path d="M 422 75 Q 388 55 406 115 Q 376 145 412 195" fill="none" stroke="${patternColor}" stroke-width="3" opacity="0.55" />
+                    `;
+                    break;
+                case 'hex-wave':
+                    patternSvg = `
+                        <path d="M 0 210 Q 110 185 220 212 T 440 208 L 440 300 L 0 300 Z" fill="${patternColor}" opacity="0.22" />
+                        <path d="M 0 232 Q 110 212 220 235 T 440 230" fill="none" stroke="${accentColor}" stroke-width="2" opacity="0.7" />
+                    `;
+                    break;
+                case 'court-splash':
+                    patternSvg = `
+                        <circle cx="72" cy="188" r="34" fill="none" stroke="${patternColor}" stroke-width="2" opacity="0.35" />
+                        <line x1="48" y1="188" x2="96" y2="188" stroke="${patternColor}" stroke-width="1.5" opacity="0.35" />
+                        <line x1="72" y1="164" x2="72" y2="212" stroke="${patternColor}" stroke-width="1.5" opacity="0.35" />
+                        <circle cx="368" cy="186" r="28" fill="none" stroke="${accentColor}" stroke-width="2" opacity="0.35" />
+                    `;
+                    break;
+                case 'honeycomb':
+                    patternSvg = `
+                        <g stroke="${patternColor}" stroke-width="1.2" fill="none" opacity="0.38">
+                            <polygon points="48,65 62,57 76,65 76,81 62,89 48,81" />
+                            <polygon points="76,81 90,73 104,81 104,97 90,105 76,97" />
+                            <polygon points="340,70 354,62 368,70 368,86 354,94 340,86" />
+                            <polygon points="368,86 382,78 396,86 396,102 382,110 368,102" />
+                        </g>
+                    `;
+                    break;
+                case 'stars-tiger':
+                    patternSvg = `
+                        <g fill="${patternColor}" opacity="0.55">
+                            <polygon points="56,56 59,63 67,63 61,68 63,75 56,71 49,75 51,68 45,63 53,63" />
+                            <polygon points="384,60 387,67 395,67 389,72 391,79 384,75 377,79 379,72 373,67 381,67" />
+                            <polygon points="86,214 89,221 97,221 91,226 93,233 86,229 79,233 81,226 75,221 83,221" />
+                        </g>
+                    `;
+                    break;
+                case 'pirate-map':
+                    patternSvg = `
+                        <g stroke="${patternColor}" stroke-width="1.2" fill="none" opacity="0.45">
+                            <circle cx="64" cy="95" r="18" stroke-dasharray="3 2" />
+                            <line x1="64" y1="74" x2="64" y2="116" />
+                            <line x1="43" y1="95" x2="85" y2="95" />
+                            <path d="M 352 195 Q 378 175 404 195" />
+                        </g>
+                    `;
+                    break;
+                case 'greek-poly':
+                    patternSvg = `
+                        <g stroke="${patternColor}" stroke-width="1.5" fill="none" opacity="0.5">
+                            <path d="M 28 70 H 54 V 96 H 38 V 80 H 46" />
+                            <path d="M 412 70 H 386 V 96 H 402 V 80 H 394" />
+                        </g>
+                    `;
+                    break;
+                case 'flame-lines':
+                default:
+                    patternSvg = `
+                        <path d="M 24 215 Q 68 155 42 95" fill="none" stroke="${patternColor}" stroke-width="2.5" opacity="0.65" />
+                        <path d="M 36 225 Q 82 165 56 105" fill="none" stroke="${accentColor}" stroke-width="2" opacity="0.7" />
+                        <path d="M 416 215 Q 372 155 398 95" fill="none" stroke="${patternColor}" stroke-width="2.5" opacity="0.65" />
+                    `;
+                    break;
+            }
+
+            const backdrop = isDarkGrid
+                ? `<rect width="440" height="300" fill="#09090b" /><g stroke="${patternColor}" stroke-width="1" opacity="0.32"><line x1="0" y1="238" x2="440" y2="238"/><line x1="220" y1="238" x2="220" y2="300"/><line x1="120" y1="238" x2="60" y2="300"/><line x1="320" y1="238" x2="380" y2="300"/></g>`
+                : `<rect width="440" height="300" fill="#b8b0ae" /><polygon points="220,14 374,150 220,286 66,150" fill="#d4cecc" opacity="0.72" />`;
+
+            const jerseyShape = (x, y, s = 1) => `
+                <path d="M ${x + 34*s} ${y + 14*s} L ${x + 56*s} ${y + 24*s} Q ${x + 76*s} ${y + 38*s} ${x + 96*s} ${y + 24*s} L ${x + 118*s} ${y + 14*s} L ${x + 132*s} ${y + 32*s} Q ${x + 118*s} ${y + 62*s} ${x + 128*s} ${y + 96*s} L ${x + 124*s} ${y + 202*s} Q ${x + 76*s} ${y + 210*s} ${x + 28*s} ${y + 202*s} L ${x + 24*s} ${y + 96*s} Q ${x + 34*s} ${y + 62*s} ${x + 20*s} ${y + 32*s} Z" fill="url(#grad-${uid})" stroke="${accentColor}" stroke-width="2.5" />
+            `;
+
+            const shortsShape = `
+                <rect x="292" y="152" width="110" height="15" rx="4" fill="#18181b" stroke="${accentColor}" stroke-width="1.5" />
+                <path d="M 292 167 L 402 167 L 408 238 L 352 238 L 347 202 L 342 238 L 286 238 Z" fill="url(#grad-${uid})" stroke="${accentColor}" stroke-width="2.2" />
+                <text x="380" y="224" text-anchor="middle" fill="${accentColor}" font-family="Teko, sans-serif" font-size="22" font-weight="700" stroke="#09090b" stroke-width="1.2" paint-order="stroke">${numDigits}</text>
+            `;
+
+            let bodyContent = '';
+            if (layoutMode === 'all-over') {
+                bodyContent = `
+                    <defs>
+                        <linearGradient id="grad-${uid}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${baseColor}" />
+                            <stop offset="100%" stop-color="${patternColor}" stop-opacity="0.7" />
+                        </linearGradient>
+                        <pattern id="allover-${uid}" width="44" height="44" patternUnits="userSpaceOnUse">
+                            <rect width="44" height="44" fill="${baseColor}" />
+                            <circle cx="22" cy="22" r="11" fill="none" stroke="${accentColor}" stroke-width="1.5" opacity="0.45" />
+                            <path d="M 0 22 L 44 22 M 22 0 L 22 44" stroke="${patternColor}" stroke-width="0.9" opacity="0.3" />
+                        </pattern>
+                    </defs>
+                    ${backdrop}
+                    <rect x="34" y="34" width="372" height="222" rx="18" fill="url(#allover-${uid})" stroke="${accentColor}" stroke-width="2.5" />
+                    <text x="220" y="112" text-anchor="middle" fill="#ffffff" font-family="Teko, sans-serif" font-size="34" font-weight="700" stroke="#09090b" stroke-width="2" paint-order="stroke">${escapeHtml(teamLabel)}</text>
+                    <text x="220" y="156" text-anchor="middle" fill="${accentColor}" font-family="Teko, sans-serif" font-size="48" font-weight="700" stroke="#09090b" stroke-width="2.2" paint-order="stroke">${numDigits}</text>
+                    <text x="220" y="192" text-anchor="middle" fill="${patternColor}" font-family="Inter, sans-serif" font-size="13" font-weight="800" letter-spacing="2">${escapeHtml(surnameLabel)} • ${escapeHtml(design.fabricSpec || 'FULL SUBLIMATION')}</text>
+                `;
+            } else {
+                const isSet = layoutMode === 'full-set';
+                const frontX = isSet ? 28 : 66;
+                const backX = isSet ? 154 : 226;
+                bodyContent = `
+                    <defs>
+                        <linearGradient id="grad-${uid}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${baseColor}" />
+                            <stop offset="100%" stop-color="#09090b" />
+                        </linearGradient>
+                    </defs>
+                    ${backdrop}
+                    ${patternSvg}
+                    ${jerseyShape(frontX, 42, isSet ? 0.9 : 1.04)}
+                    <text x="${frontX + 78}" y="114" text-anchor="middle" fill="${accentColor}" font-family="Teko, sans-serif" font-size="15" font-weight="700" stroke="#09090b" stroke-width="1" paint-order="stroke">${escapeHtml(teamLabel)}</text>
+                    <text x="${frontX + 78}" y="142" text-anchor="middle" fill="#ffffff" font-family="Teko, sans-serif" font-size="26" font-weight="700" stroke="#09090b" stroke-width="1.4" paint-order="stroke">${numDigits}</text>
+
+                    ${jerseyShape(backX, 42, isSet ? 0.9 : 1.04)}
+                    <text x="${backX + 78}" y="106" text-anchor="middle" fill="${accentColor}" font-family="Teko, sans-serif" font-size="12" font-weight="700" stroke="#09090b" stroke-width="0.9" paint-order="stroke">${escapeHtml(surnameLabel)}</text>
+                    <text x="${backX + 78}" y="152" text-anchor="middle" fill="#ffffff" font-family="Teko, sans-serif" font-size="40" font-weight="700" stroke="#09090b" stroke-width="1.8" paint-order="stroke">${numDigits}</text>
+
+                    ${isSet ? shortsShape : ''}
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 440 300" class="${classes} select-none rounded-xl" role="img" aria-label="${escapeHtml(design.title)}">
+                    ${bodyContent}
+                    <text x="428" y="286" text-anchor="end" fill="#ffffff" font-family="Teko, sans-serif" font-size="17" font-weight="700" stroke="#09090b" stroke-width="1.5" paint-order="stroke">${escapeHtml(design.title || teamLabel)}</text>
+                </svg>
+            `;
+        }
+
+        function getFilteredDesigns() {
+            if (activeFilter === 'all') return portfolioState.designs;
+            return portfolioState.designs.filter(d => Array.isArray(d.filterTags) && d.filterTags.includes(activeFilter));
+        }
+
+        function toggleInlineCustomizer(id) {
+            if (openInlineCustomizers.has(id)) {
+                openInlineCustomizers.delete(id);
+            } else {
+                openInlineCustomizers.add(id);
+            }
+            renderGallery();
+        }
+
+        function renderInlineCustomizerPanel(item) {
+            const isOpen = openInlineCustomizers.has(item.id) || isEditMode;
+            if (!isOpen) return '';
+
+            const primaryFilter = Array.isArray(item.filterTags) && item.filterTags.length
+                ? item.filterTags[0]
+                : 'single-jersey';
+
+            const patternOptionsHtml = PATTERN_STYLES.map(p =>
+                `<option value="${p.value}" ${item.patternStyle === p.value ? 'selected' : ''}>${escapeHtml(p.label)}</option>`
+            ).join('');
+
+            const swatchesHtml = (fieldName, currentVal) => COLOR_SWATCHES.map(hex => {
+                const activeRing = (currentVal || '').toLowerCase() === hex.toLowerCase() ? 'ring-2 ring-amber-400 scale-110' : 'opacity-80 hover:opacity-100';
+                return `<button type="button" onclick="updateDesignVisualProp('${item.id}', '${fieldName}', '${hex}')" style="background-color:${hex}" class="w-4 h-4 rounded-full border border-white/25 transition-transform ${activeRing}" title="${hex}"></button>`;
+            }).join('');
+
+            return `
+                <div class="mt-4 pt-4 border-t border-brand-border/90 space-y-3.5 bg-zinc-950/60 -mx-5 sm:-mx-6 px-5 sm:px-6 pb-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Live Sublimation & Card Editor</span>
+                        </span>
+                        <span class="text-[10px] text-zinc-400">Real-time update</span>
+                    </div>
+
+                    <!-- Text & Spec Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Pangalan ng Disenyo</label>
+                            <input type="text" value="${escapeHtml(item.title)}" oninput="liveUpdateDesignInput('${item.id}', 'title', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Team / Kliyente</label>
+                            <input type="text" value="${escapeHtml(item.clientName || '')}" oninput="liveUpdateDesignInput('${item.id}', 'clientName', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Jersey Number</label>
+                            <input type="text" value="${escapeHtml(item.number || '')}" oninput="liveUpdateDesignInput('${item.id}', 'number', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Surname / Likod Label</label>
+                            <input type="text" value="${escapeHtml(item.surname || 'SURNAME')}" oninput="liveUpdateDesignInput('${item.id}', 'surname', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Uri / Kategorya</label>
+                            <select onchange="updateDesignCategoryFilter('${item.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">
+                                <option value="full-set" ${primaryFilter === 'full-set' ? 'selected' : ''}>Full Sets</option>
+                                <option value="single-jersey" ${primaryFilter === 'single-jersey' ? 'selected' : ''}>Single Jerseys</option>
+                                <option value="streetwear-thematic" ${primaryFilter === 'streetwear-thematic' ? 'selected' : ''}>Streetwear & Thematic</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Tela / Fabric Spec</label>
+                            <input type="text" value="${escapeHtml(item.fabricSpec || '')}" placeholder="Polydex, Drop Mesh, Coolmax" oninput="liveUpdateDesignInput('${item.id}', 'fabricSpec', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                    </div>
+
+                    <!-- Layout Mode & Pattern Style -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Layout Mode</label>
+                            <select onchange="updateDesignVisualProp('${item.id}', 'layoutMode', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">
+                                <option value="front-back" ${item.layoutMode === 'front-back' ? 'selected' : ''}>Front & Back Jersey</option>
+                                <option value="full-set" ${item.layoutMode === 'full-set' ? 'selected' : ''}>Full Set (Jersey + Shorts)</option>
+                                <option value="all-over" ${item.layoutMode === 'all-over' ? 'selected' : ''}>All-Over Sublimation Pattern</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Pattern Style</label>
+                            <select onchange="updateDesignVisualProp('${item.id}', 'patternStyle', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">
+                                ${patternOptionsHtml}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Color Pickers & Swatches -->
+                    <div class="space-y-2 pt-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-semibold uppercase text-zinc-400">Base Color</span>
+                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                ${swatchesHtml('baseColor', item.baseColor)}
+                                <input type="color" value="${escapeHtml(item.baseColor || '#141418')}" oninput="updateDesignVisualProp('${item.id}', 'baseColor', this.value)" class="w-6 h-5 rounded cursor-pointer bg-transparent border-0">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-semibold uppercase text-zinc-400">Accent Color</span>
+                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                ${swatchesHtml('accentColor', item.accentColor)}
+                                <input type="color" value="${escapeHtml(item.accentColor || '#e11d48')}" oninput="updateDesignVisualProp('${item.id}', 'accentColor', this.value)" class="w-6 h-5 rounded cursor-pointer bg-transparent border-0">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-semibold uppercase text-zinc-400">Pattern Color</span>
+                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                ${swatchesHtml('patternColor', item.patternColor)}
+                                <input type="color" value="${escapeHtml(item.patternColor || '#f59e0b')}" oninput="updateDesignVisualProp('${item.id}', 'patternColor', this.value)" class="w-6 h-5 rounded cursor-pointer bg-transparent border-0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary & Bullet Specs -->
+                    <div>
+                        <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Maikling Deskripsyon</label>
+                        <textarea rows="2" oninput="liveUpdateDesignInput('${item.id}', 'summary', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">${escapeHtml(item.summary || '')}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold uppercase text-zinc-400 mb-1">Mga Specs / Highlights (1 bawat linya)</label>
+                        <textarea rows="3" oninput="liveUpdateDesignSpecs('${item.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-brand-border text-xs text-white focus:outline-none focus:border-amber-400">${escapeHtml((item.specs || []).join('\n'))}</textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('portfolioGrid');
+            const filtered = getFilteredDesigns();
+            document.getElementById('visibleCount').textContent = `(${filtered.length})`;
+            grid.innerHTML = '';
+
+            if (!filtered.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full rounded-3xl bg-brand-card border border-brand-border p-10 text-center space-y-3">
+                        <p class="font-display text-3xl font-bold uppercase text-white">Walang design sa filter na ito</p>
+                        <p class="text-xs sm:text-sm text-zinc-400">Pumili ng ibang filter tab o mag-click ng "Magdagdag ng Bagong Design".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('article');
+                card.id = `card-${item.id}`;
+                card.className = 'group rounded-3xl bg-brand-card border border-brand-border hover:border-brand-red/60 overflow-hidden shadow-xl transition-all flex flex-col justify-between';
+
+                card.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    card.classList.add('drag-over-card');
+                });
+                card.addEventListener('dragleave', () => {
+                    card.classList.remove('drag-over-card');
+                });
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    card.classList.remove('drag-over-card');
+                    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        attachImageToDesign(item.id, file);
+                    }
+                });
+
+                const isCustomizerOpen = openInlineCustomizers.has(item.id) || isEditMode;
+                const specsText = (item.specs || []).join('\n');
+                const removeImageBtnHtml = item.image
+                    ? `<button type="button" onclick="removeDesignImage('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-rose-950 text-rose-300 text-xs font-semibold transition-colors border border-brand-border flex items-center gap-1" title="Alisin ang larawan at bumalik sa live jersey">
+                            <i class="fa-solid fa-xmark"></i>
+                            <span>Alisin</span>
+                       </button>`
+                    : '';
+
+                const deleteBtnHtml = `
+                    <button type="button" onclick="deleteDesignCard('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-700 text-rose-200 text-xs font-semibold transition-colors flex items-center gap-1" title="Tanggalin ang card">
+                        <i class="fa-solid fa-trash"></i>
+                        <span>Tanggalin</span>
+                    </button>
+                `;
+
+                card.innerHTML = `
+                    <div>
+                        <div onclick="handleCardVisualClick('${item.id}')" class="cursor-pointer relative aspect-[4/3] bg-zinc-950 border-b border-brand-border p-2.5 flex items-center justify-center overflow-hidden">
+                            <div id="visual-${item.id}" class="w-full h-full flex items-center justify-center">
+                                ${renderDesignVisual(item, 'w-full h-full transition-transform duration-300 group-hover:scale-[1.02]')}
+                            </div>
+                            <span data-editable="true" onclick="stopPropIfEditing(event)" onblur="updateDesignField('${item.id}', 'number', this.innerText)" class="absolute top-4 left-4 px-2.5 py-1 rounded-lg bg-zinc-950/90 text-white text-xs font-bold border border-white/15">
+                                ${escapeHtml(item.number || '')}
+                            </span>
+                            <span class="absolute top-4 right-4 px-2.5 py-1 rounded-lg bg-brand-red/90 text-white text-[11px] font-semibold">
+                                ${item.image ? 'Naka-attach na Larawan' : (item.layoutMode === 'full-set' ? 'Full Set' : (item.layoutMode === 'all-over' ? 'All-Over' : 'Single Jersey'))}
+                            </span>
+                        </div>
+
+                        <div class="p-5 sm:p-6 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p data-editable="true" onblur="updateDesignField('${item.id}', 'categoryLabel', this.innerText)" class="text-[11px] font-bold uppercase tracking-wider text-rose-400">
+                                    ${escapeHtml(item.categoryLabel || '')}
+                                </p>
+                                <span class="text-[11px] px-2 py-0.5 rounded-md bg-zinc-900 border border-brand-border text-amber-300 font-medium">
+                                    ${escapeHtml(item.fabricSpec || 'Polydex')}
+                                </span>
+                            </div>
+
+                            <h3 data-editable="true" onblur="updateDesignField('${item.id}', 'title', this.innerText)" class="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+                                ${escapeHtml(item.title || '')}
+                            </h3>
+
+                            <p class="text-xs text-zinc-400">
+                                Kliyente / Team: <span data-editable="true" onclick="stopPropIfEditing(event)" onblur="updateDesignField('${item.id}', 'clientName', this.innerText)" class="text-zinc-200 font-semibold">${escapeHtml(item.clientName || item.badgeText || '')}</span>
+                            </p>
+
+                            <p data-editable="true" onblur="updateDesignField('${item.id}', 'summary', this.innerText)" class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                                ${escapeHtml(item.summary || '')}
+                            </p>
+
+                            <div class="pt-1">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">
+                                    Mga Specs / Highlights
+                                </span>
+                                <div data-editable="true" onblur="updateDesignSpecs('${item.id}', this.innerText)" class="text-xs text-zinc-400 whitespace-pre-line leading-relaxed">
+                                    ${escapeHtml(specsText)}
+                                </div>
+                            </div>
+
+                            ${renderInlineCustomizerPanel(item)}
+                        </div>
+                    </div>
+
+                    <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-brand-border/70">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleInlineCustomizer('${item.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${isCustomizerOpen ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-700'}">
+                                <i class="fa-solid fa-sliders"></i>
+                                <span>${isCustomizerOpen ? 'Isara Editor' : 'I-edit ang Disenyo'}</span>
+                            </button>
+
+                            <button type="button" onclick="openLightbox('${item.id}')" class="text-xs font-semibold text-zinc-200 hover:text-brand-red transition-colors flex items-center gap-1 px-2 py-1.5">
+                                <i class="fa-solid fa-expand"></i>
+                                <span>Lightbox</span>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <label class="cursor-pointer text-xs font-semibold text-zinc-200 hover:text-white bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 border border-zinc-700">
+                                <i class="fa-solid fa-image text-brand-amber"></i>
+                                <span>Palitan / I-attach ang Larawan</span>
+                                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleCardImageInput('${item.id}', event)">
+                            </label>
+                            ${removeImageBtnHtml}
+                            ${deleteBtnHtml}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function handleCardVisualClick(id) {
+            if (isEditMode) return;
+            openLightbox(id);
+        }
+
+        function handleCardImageInput(id, event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            attachImageToDesign(id, file);
+            event.target.value = '';
+        }
+
+        function attachImageToDesign(id, file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const item = portfolioState.designs.find(d => d.id === id);
+                if (!item) return;
+                item.image = e.target.result;
+                renderGallery();
+                if (currentLightboxId === id) {
+                    openLightbox(id);
+                }
+                persistPortfolioState({ title: 'Na-attach ang larawan', subtitle: `${item.title} (${file.name})` });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeDesignImage(id) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            item.image = '';
+            renderGallery();
+            if (currentLightboxId === id) {
+                openLightbox(id);
+            }
+            persistPortfolioState({ title: 'Naalis ang larawan', subtitle: `Bumalik sa live sublimation illustration (${item.title})` });
+        }
+
+        function updateDesignField(id, field, value) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            const clean = value.trim();
+            if (!clean && field === 'title') {
+                renderGallery();
+                return;
+            }
+            item[field] = clean;
+            if (field === 'clientName') {
+                item.badgeText = clean || item.title;
+            }
+            const visualEl = document.getElementById(`visual-${id}`);
+            if (visualEl) {
+                visualEl.innerHTML = renderDesignVisual(item, 'w-full h-full transition-transform duration-300 group-hover:scale-[1.02]');
+            }
+            persistPortfolioState();
+        }
+
+        function liveUpdateDesignInput(id, field, value) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            item[field] = value;
+            if (field === 'clientName') {
+                item.badgeText = value.trim() || item.title;
+            }
+            const visualEl = document.getElementById(`visual-${id}`);
+            if (visualEl) {
+                visualEl.innerHTML = renderDesignVisual(item, 'w-full h-full transition-transform duration-300 group-hover:scale-[1.02]');
+            }
+            persistPortfolioState();
+        }
+
+        function updateDesignVisualProp(id, prop, value) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            item[prop] = value;
+            if (prop === 'layoutMode') {
+                if (value === 'full-set') {
+                    item.filterTags = ['full-set'];
+                } else if (value === 'all-over') {
+                    item.filterTags = ['single-jersey', 'streetwear-thematic'];
+                } else if (!item.filterTags.includes('single-jersey')) {
+                    item.filterTags = ['single-jersey'];
+                }
+            }
+            renderGallery();
+            if (currentLightboxId === id) {
+                openLightbox(id);
+            }
+            persistPortfolioState();
+        }
+
+        function updateDesignCategoryFilter(id, filterVal) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            item.filterTags = [filterVal];
+            if (filterVal === 'full-set') {
+                item.layoutMode = 'full-set';
+            }
+            renderGallery();
+            persistPortfolioState();
+        }
+
+        function updateDesignSpecs(id, rawText) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            const lines = rawText
+                .split('\n')
+                .map(line => line.trim())
+                .filter(Boolean);
+            item.specs = lines;
+            persistPortfolioState();
+        }
+
+        function liveUpdateDesignSpecs(id, rawText) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            item.specs = rawText
+                .split('\n')
+                .map(line => line.trim())
+                .filter(Boolean);
+            persistPortfolioState();
+        }
+
+        function updateDesignSpecs(id, rawText) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            const lines = rawText
+                .split('\n')
+                .map(line => line.trim())
+                .filter(Boolean);
+            item.specs = lines;
+            persistPortfolioState();
+        }
+
+        function deleteDesignCard(id) {
+            const idx = portfolioState.designs.findIndex(d => d.id === id);
+            if (idx === -1) return;
+            const removed = portfolioState.designs[idx];
+            portfolioState.designs.splice(idx, 1);
+            renderGallery();
+            persistPortfolioState({ title: 'Natanggal ang design', subtitle: removed.title });
+        }
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.getAttribute('data-filter');
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-card text-zinc-300 hover:bg-zinc-800 border border-brand-border';
+                });
+                btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-red text-white shadow-md shadow-brand-red/20';
+                renderGallery();
+            });
+        });
+
+        // Lightbox Modal
+        const lightboxModal = document.getElementById('lightboxModal');
+
+        function openLightbox(id) {
+            const item = portfolioState.designs.find(d => d.id === id);
+            if (!item) return;
+            currentLightboxId = id;
+
+            document.getElementById('modalMediaContainer').innerHTML = renderDesignVisual(item, 'w-full max-h-[380px]');
+            document.getElementById('modalCategory').textContent = item.categoryLabel || 'Sublimation Design';
+            document.getElementById('modalNumber').textContent = item.number || 'Custom';
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalDescription').textContent = item.summary;
+
+            const specsList = document.getElementById('modalSpecs');
+            specsList.innerHTML = '';
+            (item.specs || []).forEach(spec => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start gap-2';
+                li.innerHTML = `<i class="fa-solid fa-check text-brand-red mt-1 shrink-0"></i><span>${escapeHtml(spec)}</span>`;
+                specsList.appendChild(li);
+            });
+
+            const modalUploadInput = document.getElementById('modalUploadInput');
+            modalUploadInput.onchange = function (ev) {
+                const file = ev.target.files && ev.target.files[0];
+                if (file) {
+                    attachImageToDesign(id, file);
+                }
+                ev.target.value = '';
+            };
+
+            lightboxModal.classList.remove('hidden-modal');
+            lightboxModal.classList.add('active-modal');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightboxModal.classList.remove('active-modal');
+            lightboxModal.classList.add('hidden-modal');
+            document.body.style.overflow = '';
+            currentLightboxId = null;
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target === lightboxModal) {
+                closeLightbox();
+            }
+        }
+
+        function copyDesignReference() {
+            const item = portfolioState.designs.find(d => d.id === currentLightboxId);
+            if (!item) return;
+            const text = `Kumusta ${portfolioState.profile.brandName}, interesado ako sa design: ${item.title} (${item.number || 'Custom'}).`;
+            copyToClipboard(text, 'Na-copy ang Design Reference');
+        }
+
+        // Add New Design Modal
+        const addDesignModal = document.getElementById('addDesignModal');
+
+        function openAddDesignModal() {
+            pendingNewDesignImageData = '';
+            document.getElementById('addDesignForm').reset();
+            document.getElementById('newDesignPreviewBox').classList.add('hidden');
+            document.getElementById('newDesignPreviewImg').src = '';
+            addDesignModal.classList.remove('hidden-modal');
+            addDesignModal.classList.add('active-modal');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddDesignModal() {
+            addDesignModal.classList.remove('active-modal');
+            addDesignModal.classList.add('hidden-modal');
+            document.body.style.overflow = '';
+        }
+
+        function closeAddDesignBackdrop(event) {
+            if (event.target === addDesignModal) {
+                closeAddDesignModal();
+            }
+        }
+
+        function previewNewDesignFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                pendingNewDesignImageData = e.target.result;
+                document.getElementById('newDesignPreviewImg').src = e.target.result;
+                document.getElementById('newDesignPreviewBox').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function submitNewDesign(event) {
+            event.preventDefault();
+            const title = document.getElementById('newDesignTitle').value.trim();
+            if (!title) return;
+
+            const filterVal = document.getElementById('newDesignFilter').value;
+            const numberVal = document.getElementById('newDesignNumber').value.trim() || '#00';
+            const categoryLabel = document.getElementById('newDesignCategoryLabel').value.trim() || 'Custom Sublimation Design';
+            const summary = document.getElementById('newDesignSummary').value.trim() || 'Custom full sublimation design layout.';
+            const specsRaw = document.getElementById('newDesignSpecs').value;
+            const specs = specsRaw
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const newItem = {
+                id: 'design-' + Date.now(),
+                title,
+                clientName: title,
+                badgeText: title,
+                surname: 'SURNAME',
+                number: numberVal,
+                fabricSpec: 'Polydex / Drop Mesh',
+                layoutMode: filterVal === 'full-set' ? 'full-set' : 'front-back',
+                patternStyle: 'flame-lines',
+                baseColor: '#141418',
+                accentColor: '#e11d48',
+                patternColor: '#f59e0b',
+                filterTags: [filterVal],
+                categoryLabel,
+                summary,
+                specs: specs.length ? specs : ['Custom sublimation artwork', 'Print-ready mockup & sizing'],
+                image: pendingNewDesignImageData || ''
+            };
+
+            portfolioState.designs.unshift(newItem);
+            openInlineCustomizers.add(newItem.id);
+            closeAddDesignModal();
+            renderGallery();
+            persistPortfolioState({ title: 'Naidagdag ang bagong design', subtitle: title });
+        }
+
+        // Reset Confirmation Modal
+        const resetModal = document.getElementById('resetConfirmModal');
+
+        function openResetModal() {
+            resetModal.classList.remove('hidden-modal');
+            resetModal.classList.add('active-modal');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeResetModal() {
+            resetModal.classList.remove('active-modal');
+            resetModal.classList.add('hidden-modal');
+            document.body.style.overflow = '';
+        }
+
+        function closeResetBackdrop(event) {
+            if (event.target === resetModal) {
+                closeResetModal();
+            }
+        }
+
+        function confirmResetToDefault() {
+            portfolioState = cloneDefaultState();
+            localStorage.removeItem(STORAGE_KEY);
+            closeResetModal();
+            renderProfile();
+            renderGallery();
+            showToast('Na-reset sa Default', 'Naibalik ang 10 default designs at profile.');
+        }
+
+        // Standalone HTML Export
+        function exportStandaloneHTML() {
+            try {
+                const wasEditMode = isEditMode;
+                if (wasEditMode) {
+                    toggleEditMode();
+                }
+
+                const serializedState = JSON.stringify(portfolioState).replace(/</g, '\\u003c');
+                const currentDocHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+                // Embed current state as initial default inside the exported HTML file
+                const hydratedHtml = currentDocHtml.replace(
+                    /const DEFAULT_PORTFOLIO_STATE = [\s\S]*?const STORAGE_KEY = '[^']+';/,
+                    `const STORAGE_KEY = '${STORAGE_KEY}';\n        const DEFAULT_PORTFOLIO_STATE = ${serializedState};`
+                );
+
+                const blob = new Blob([hydratedHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const safeName = (portfolioState.profile.brandName || 'sublimation-portfolio')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-|-$/g, '');
+                a.href = url;
+                a.download = `${safeName || 'sublimation-portfolio'}.html`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast('Na-export ang HTML', `${a.download} ay na-download na.`);
+            } catch (err) {
+                showToast('Hindi na-export', 'May naganap na error habang ginagawa ang HTML file.');
+            }
+        }
+
+        // Escape key handler
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (lightboxModal.classList.contains('active-modal')) closeLightbox();
+                if (addDesignModal.classList.contains('active-modal')) closeAddDesignModal();
+                if (resetModal.classList.contains('active-modal')) closeResetModal();
+            }
+        });
+
+        // Clipboard helper
+        function copyToClipboard(text, titleText = 'Na-copy na!') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(titleText, text);
+            } catch (err) {
+                showToast('Hindi na-copy', 'Subukan ulit');
+            }
+        }
+
+        // Toast notification
+        let toastTimer = null;
+        function showToast(title, subtitle) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastSubtitle').textContent = subtitle;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2800);
+        }
+
+        renderProfile();
+        renderGallery();
+    </script>
+</body>
+</html>
